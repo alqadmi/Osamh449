@@ -51,3 +51,72 @@ async def generate(req: GenReq):
     # TODO: call your free AI provider here with httpx using AI_API_KEY
     text = random.choice(TEMPLATES.get(req.period, TEMPLATES["am"]))
     return {"text": text, "source": "ai_placeholder", "left": points_left()}
+
+from fastapi.responses import HTMLResponse
+
+
+@app.get("/", response_class=HTMLResponse)
+def home():
+    return """
+    <!doctype html>
+    <html lang="ar" dir="rtl">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>5 AI Agents Studio</title>
+      <style>
+        body { font-family: sans-serif; background: #0d0f14; color: #f5f5f7; padding: 24px; }
+        .card { max-width: 680px; margin: auto; background: #161922; border: 1px solid #2a2f3d; border-radius: 14px; padding: 20px; }
+        select, textarea, button { width: 100%; margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid #343b4e; background: #0f1218; color: #fff; box-sizing: border-box; }
+        button { background: #d4af37; color: #111; font-weight: bold; cursor: pointer; border: none; }
+        pre { background: #0b0d12; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h2>استوديو الوكلاء الخمسة</h2>
+        <p id="pts">جاري تحميل رصيد النقاط...</p>
+        <label>اختر الوكيل:</label>
+        <select id="agent">
+          <option value="strategist">strategist</option>
+          <option value="copywriter">copywriter</option>
+          <option value="creative">creative</option>
+          <option value="scheduler">scheduler</option>
+          <option value="analytics">analytics</option>
+        </select>
+        <label>الفترة:</label>
+        <select id="period">
+          <option value="am">صباحي (am)</option>
+          <option value="pm">مسائي (pm)</option>
+        </select>
+        <label>التعليمات:</label>
+        <textarea id="instructions" rows="3" placeholder="اكتب تعليماتك هنا..."></textarea>
+        <button onclick="runGen()">توليد المحتوى</button>
+        <pre id="out">النتيجة ستظهر هنا...</pre>
+      </div>
+      <script>
+        async function loadPts() {
+          const r = await fetch('/api/points');
+          const d = await r.json();
+          document.getElementById('pts').textContent = `النقاط المتبقية: ${d.left} / ${d.limit}`;
+        }
+        async function runGen() {
+          const body = {
+            agent: document.getElementById('agent').value,
+            period: document.getElementById('period').value,
+            instructions: document.getElementById('instructions').value
+          };
+          const r = await fetch('/api/generate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+          });
+          const d = await r.json();
+          document.getElementById('out').textContent = JSON.stringify(d, null, 2);
+          loadPts();
+        }
+        loadPts();
+      </script>
+    </body>
+    </html>
+    """
