@@ -4,16 +4,16 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: python app.py
     healthCheckPath: /health
     envVars:
       - {key: PYTHON_VERSION, value: "3.11.9"}
+      - {key: TZ_OFFSET_HOURS, value: "3"}
+      - {key: DAILY_POINTS_LIMIT, value: "100"}
+      - {key: POINT_COST, value: "2"}
+      - {key: AI_PROVIDER, value: gemini}
       - {key: AI_API_KEY, sync: false}
       - {key: SUPABASE_URL, sync: false}
       - {key: SUPABASE_KEY, sync: false}
-      - {key: DAILY_POINTS_LIMIT, value: "100"}
-      - {key: POINT_COST, value: "2"}
-      - {key: BUFFER_ACCESS_TOKEN, sync: false}
-      - {key: PROFILE_ID, sync: false}
-      - {key: TELEGRAM_BOT_TOKEN, sync: false}
-      - {key: ADMIN_CHAT_ID, sync: false}
+      - {key: APP_API_KEY, sync: false}
+      - {key: CRON_SECRET, sync: false}
